@@ -31,6 +31,9 @@ test('cp direction: existing local source uploads, otherwise downloads', () => {
   assert.equal(uploadKey('photos/dog.png', '/tmp/cat.png'), 'photos/dog.png');
   assert.equal(downloadPath(os.tmpdir(), 'photos/cat.png'), path.join(os.tmpdir(), 'cat.png'));
   assert.equal(linkSeconds('1h'), 3600);
+  assert.equal(linkSeconds('1d'), 86400);
+  assert.equal(linkSeconds('7d'), 604800);
+  assert.throws(() => linkSeconds('8d'));
   assert.throws(() => linkSeconds('200h'));
 });
 

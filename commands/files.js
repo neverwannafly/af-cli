@@ -37,9 +37,10 @@ function downloadPath(localPath, key) {
 }
 
 function linkSeconds(value) {
-  const seconds = Math.ceil(durationMs(value) / 1000);
+  const days = String(value).trim().match(/^(\d+)d$/);
+  const seconds = days ? Number(days[1]) * 86_400 : Math.ceil(durationMs(value) / 1000);
   if (seconds < 60 || seconds > MAX_LINK_SECONDS) {
-    throw new AfError('--expires must be between 1m and 7 days (168h)', { code: 'validation_failed' });
+    throw new AfError('--expires must be between 1m and 7d', { code: 'validation_failed' });
   }
   return seconds;
 }
@@ -132,7 +133,7 @@ function filesCommands(program) {
 
   program.command('share <path>')
     .description('Create an expiring link to <bucket>/<key> (download by default, --upload for a one-time upload link)')
-    .option('--expires <duration>', 'Link lifetime, e.g. 15m, 1h, 24h (max 168h)', '1h')
+    .option('--expires <duration>', 'Link lifetime, e.g. 15m, 1h, 1d (max 7d)', '1h')
     .option('--download', 'Make browsers download the file instead of displaying it')
     .option('--upload', 'Create a one-time upload (PUT) link instead')
     .option('--max-bytes <n>', 'Size cap for an upload link')
