@@ -14,6 +14,8 @@ const { releasesCommand } = require('../commands/releases');
 const { rollbackCommand } = require('../commands/rollback');
 const { doctorCommand } = require('../commands/doctor');
 const { listCommand } = require('../commands/list');
+const { bucketCommand } = require('../commands/bucket');
+const { filesCommands } = require('../commands/files');
 const output = require('../lib/output');
 const { AfError, normalizeError } = require('../lib/errors');
 
@@ -72,6 +74,8 @@ releasesCommand(program);
 rollbackCommand(program);
 doctorCommand(program);
 listCommand(program);
+bucketCommand(program);
+filesCommands(program);
 
 program.parseAsync(process.argv).catch((error) => {
   const normalized = normalizeError(error);
