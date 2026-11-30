@@ -208,6 +208,26 @@ redis-cli -h 127.0.0.1 -p 6379
 
 The deployment template selects the private TCP service and usual local port. Use `--local-port <port>` only to override a busy local port. The CLI never accepts an arbitrary internal host or port.
 
+### Storage
+
+S3-compatible buckets for files. Paths are `<bucket>/<key>`; prefix with `af://` to make a remote path explicit.
+
+```bash
+af-cli bucket create avatars --public
+af-cli cp ./cat.png avatars/                 # upload, prints the public URL
+af-cli ls avatars/photos/                    # files and folders
+af-cli cp avatars/report.pdf .               # download
+af-cli share avatars/report.pdf --expires 1h # expiring link
+af-cli share avatars/upload.zip --upload     # one-time upload link for curl -T
+af-cli rm avatars/old.png
+af-cli rm -r avatars/tmp/ --yes              # delete a folder
+af-cli bucket attach avatars --to my-api     # injects S3 env vars, redeploys
+af-cli bucket keys create laptop --bucket avatars   # key for rclone or any S3 tool
+af-cli bucket rm avatars --yes
+```
+
+`bucket attach` injects `AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` and `APIFRENZY_STORAGE_*` into the deployment or function, so any S3 SDK works without config. Storage key secrets are printed once. `AF_STORAGE_URL` overrides the storage endpoint (CI and local development).
+
 ## Project Structure
 
 ```
@@ -351,8 +371,16 @@ npm install -g @api-frenzy/cli
 ### Update Instructions
 
 ```bash
-npm update -g @api-frenzy/cli
+af-cli update            # install the latest version now
+af-cli update --check    # only report whether a newer version exists
+af-cli update --auto off # turn background auto-updates off (on to re-enable)
 ```
+
+A globally npm-installed af-cli checks the npm registry at most once a day in a detached
+background process and installs a newer version on its own; the new version takes effect on
+the next run. Auto-update is skipped for source checkouts (`npm link`), npx, and when `CI`,
+`AF_NO_UPDATE=1`, or `NO_UPDATE_NOTIFIER` is set. Background install output is logged to
+`~/.config/api-frenzy/update.log`.
 
 ## Support
 
