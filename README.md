@@ -366,8 +366,16 @@ npm install -g @api-frenzy/cli
 ### Update Instructions
 
 ```bash
-npm update -g @api-frenzy/cli
+af-cli update            # install the latest version now
+af-cli update --check    # only report whether a newer version exists
+af-cli update --auto off # turn background auto-updates off (on to re-enable)
 ```
+
+A globally npm-installed af-cli checks the npm registry at most once a day in a detached
+background process and installs a newer version on its own; the new version takes effect on
+the next run. Auto-update is skipped for source checkouts (`npm link`), npx, and when `CI`,
+`AF_NO_UPDATE=1`, or `NO_UPDATE_NOTIFIER` is set. Background install output is logged to
+`~/.config/api-frenzy/update.log`.
 
 ## Support
 

@@ -16,6 +16,8 @@ const { doctorCommand } = require('../commands/doctor');
 const { listCommand } = require('../commands/list');
 const { bucketCommand } = require('../commands/bucket');
 const { filesCommands } = require('../commands/files');
+const { updateCommand } = require('../commands/update');
+const { maybeAutoUpdate } = require('../lib/updater');
 const output = require('../lib/output');
 const { AfError, normalizeError } = require('../lib/errors');
 
@@ -28,6 +30,8 @@ try {
   process.exitCode = output.fail(normalizeError(error));
   return;
 }
+
+maybeAutoUpdate({ notify: output.note });
 
 if (!process.argv.includes('tunnel')) {
   let canceling = false;
@@ -76,6 +80,7 @@ doctorCommand(program);
 listCommand(program);
 bucketCommand(program);
 filesCommands(program);
+updateCommand(program);
 
 program.parseAsync(process.argv).catch((error) => {
   const normalized = normalizeError(error);
