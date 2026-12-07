@@ -133,6 +133,30 @@ af-cli deploy --repo octocat/py-api --installation-id 300 --port 8000 --name py-
 
 Plain environment variables can be repeated with `--env KEY=VALUE` or loaded with `--env-file`. Attach existing secrets by id with repeated `--secret-id`; the CLI does not accept secret values on deploy.
 
+### Static sites
+
+Deploy a directory of built files (for example `dist/`) as a static site. There is no container: the files are served directly, and every deploy is an immutable version you can roll back to.
+
+```bash
+af-cli deploy static ./dist --name docs                 # upload, verify, make live
+af-cli deploy static ./dist --name docs --private       # only account members can view it
+af-cli deploy static ./dist --name docs --no-activate   # upload and verify, keep the current version live
+af-cli deploy static ./dist --name docs --archive       # one tar.gz upload, unpacked on the server
+af-cli deploy static ./dist --name docs --replace       # expire an unfinished upload of this site first
+```
+
+By default the CLI walks the directory (skipping `.git`, `node_modules`, `.DS_Store`, `Thumbs.db` and symlinks), hashes every file in parallel, and sends the manifest. Only files the platform has not seen before are uploaded (8 at a time, with retries), so a redeploy that changes five files uploads five files. stderr ends with a summary such as `5 uploaded (12 KB), 295 reused, 300 files total` and the live URL; `-o json` returns the version, URL and file counts as one document. `--archive` sends one tar.gz instead, which is simpler for very large sites but never skips unchanged files.
+
+Versions and rollback use the same commands as other deployments; for a static site, rollback makes an earlier version live again in one step (no `--wait` needed):
+
+```bash
+af-cli releases docs -o json                 # versions, newest first, the live one has "live": true
+af-cli releases docs --sequence 7 --files    # one version with the first page of its file list
+af-cli rollback docs 6 --yes                 # version 6 is live again
+```
+
+Static site errors use the standard exit codes: `invalid_manifest` and `invalid_archive` (4), `version_in_progress`, `upload_incomplete` and `upload_expired` (5; rerun with `--replace`), `static_site_size_limit`, `static_site_file_limit` and `quota_exceeded` (6).
+
 ### Observe and recover
 
 ```bash
