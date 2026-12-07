@@ -2,6 +2,7 @@ const { ApiClient } = require('../lib/api-client');
 const output = require('../lib/output');
 const { AfError } = require('../lib/errors');
 const { unwrapOne, unwrapMany, positiveInteger, durationMs, collect, envMap, validateName, delay } = require('../lib/command-utils');
+const { deployStaticCommand } = require('./deploy-static');
 
 const TERMINAL_EXECUTIONS = new Set(['success', 'failed', 'canceled', 'permanently_failed']);
 const TERMINAL_VERIFICATIONS = new Set(['converged', 'failed']);
@@ -122,9 +123,11 @@ async function waitForDeploy(client, executionId, timeout) {
 }
 
 function deployCommand(program) {
-  program.command('deploy')
-    .description('Deploy an image or GitHub repository')
-    .requiredOption('--name <name>', 'Deployment name')
+  const deploy = program.command('deploy')
+    .description('Deploy an image or GitHub repository (or a static site: deploy static --help)')
+    // Not requiredOption: `deploy static` reads --name too, and commander
+    // checks a parent's mandatory options before running a subcommand.
+    .option('--name <name>', 'Deployment name (required)')
     .option('--image <ref>', 'Existing public image reference')
     .option('--repo <owner/repo>', 'GitHub repository')
     .option('--repo-id <id>', 'GitHub repository id')
@@ -198,6 +201,7 @@ function deployCommand(program) {
       if (options.wait) ({ execution, verification, slug } = await waitForDeploy(client, accepted.id, options.timeout));
       output.emit({ attached, deployment: { name: options.name, slug, visibility: options.visibility }, execution, source, verification });
     });
+  deployStaticCommand(deploy);
 }
 
 module.exports = { deployCommand, validateDeployOptions, commonArgs, waitForDeploy, waitForVerification, deploymentSlugFromExecution };
