@@ -2,6 +2,7 @@ const http = require('http');
 const { spawn } = require('child_process');
 const { createHash, randomBytes } = require('crypto');
 const { configPath, readConfig, updateConfig } = require('../lib/config');
+const { loginPage } = require('../lib/login-page');
 const output = require('../lib/output');
 
 const CALLBACK_HOST = '127.0.0.1';
@@ -95,7 +96,7 @@ function createCallbackServer(expectedState) {
           'Content-Type': 'text/html; charset=utf-8',
           Connection: 'close',
         });
-        res.end('<h1>API Frenzy CLI login failed</h1><p>You can close this window.</p>');
+        res.end(loginPage(error === 'access_denied' ? 'cancelled' : 'invalid'));
         server.emit('oauth-result', { error: new Error(`OAuth authorization failed: ${error}`) });
         return;
       }
@@ -105,7 +106,7 @@ function createCallbackServer(expectedState) {
           'Content-Type': 'text/html; charset=utf-8',
           Connection: 'close',
         });
-        res.end('<h1>API Frenzy CLI login failed</h1><p>Invalid OAuth callback.</p>');
+        res.end(loginPage('invalid'));
         server.emit('oauth-result', { error: new Error('Invalid OAuth callback') });
         return;
       }
@@ -114,7 +115,7 @@ function createCallbackServer(expectedState) {
         'Content-Type': 'text/html; charset=utf-8',
         Connection: 'close',
       });
-      res.end('<h1>API Frenzy CLI login complete</h1><p>You can close this window and return to your terminal.</p>');
+      res.end(loginPage('complete'));
       server.emit('oauth-result', { code });
     });
 
@@ -304,4 +305,6 @@ function loginCommand(program) {
     });
 }
 
-module.exports = { loginCommand, oauthLogin, fetchUsername };
+module.exports = {
+  loginCommand, oauthLogin, fetchUsername, createCallbackServer,
+};
