@@ -9,6 +9,7 @@ const { versionCommand } = require('../commands/version');
 const { tunnelCommand } = require('../commands/tunnel');
 const { deployCommand } = require('../commands/deploy');
 const { logsCommand } = require('../commands/logs');
+const { analyticsCommand } = require('../commands/analytics');
 const { statusCommand } = require('../commands/status');
 const { releasesCommand } = require('../commands/releases');
 const { rollbackCommand } = require('../commands/rollback');
@@ -48,6 +49,7 @@ program
   .description('API Frenzy CLI - Command-line interface for the API Frenzy platform')
   .version(packageJson.version)
   .option('-o, --output <format>', 'Output format: table, json, or yaml', initialFormat)
+  .option('--json', 'Shorthand for --output json')
   .option('--no-color', 'Disable colour')
   .option('--yes', 'Confirm destructive operations non-interactively')
   .exitOverride()
@@ -74,6 +76,7 @@ tunnelCommand(program);
 deployCommand(program);
 logsCommand(program);
 statusCommand(program);
+analyticsCommand(program);
 releasesCommand(program);
 rollbackCommand(program);
 doctorCommand(program);

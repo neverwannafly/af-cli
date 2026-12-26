@@ -1,3 +1,4 @@
+const { Option } = require('commander');
 const { ApiClient } = require('../lib/api-client');
 const output = require('../lib/output');
 const { AfError } = require('../lib/errors');
@@ -47,9 +48,7 @@ function commonArgs(options) {
     env_vars: Object.keys(envVars).length ? envVars : undefined,
     secret_ids: options.secretId.map((id) => positiveInteger(id, '--secret-id')),
     replicas: options.replicas ? positiveInteger(options.replicas, '--replicas') : undefined,
-    cpu_request: options.cpuRequest,
     cpu_limit: options.cpuLimit,
-    memory_request: options.memoryRequest,
     memory_limit: options.memoryLimit,
     storage_enabled: Boolean(options.storageSize || options.storageMountPath) || undefined,
     storage_size: options.storageSize,
@@ -147,8 +146,11 @@ function deployCommand(program) {
     .option('--group <name>')
     .option('--group-id <id>')
     .option('--replicas <count>')
-    .option('--cpu-request <quantity>').option('--cpu-limit <quantity>')
-    .option('--memory-request <quantity>').option('--memory-limit <quantity>')
+    .option('--cpu-limit <quantity>', 'CPU the app gets, e.g. 500m')
+    .option('--memory-limit <quantity>', 'Memory the app gets, e.g. 512Mi')
+    // Old scripts may still pass these: accepted, never sent, not in help.
+    .addOption(new Option('--cpu-request <quantity>').hideHelp())
+    .addOption(new Option('--memory-request <quantity>').hideHelp())
     .option('--storage-size <quantity>').option('--storage-mount-path <path>')
     .option('--wait', 'Wait for server-side deployment verification')
     .option('--timeout <duration>', 'Wait deadline', '10m')
