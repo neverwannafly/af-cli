@@ -129,6 +129,8 @@ af-cli deploy --repo octocat/hello --installation-id 300 --branch main \
 af-cli deploy --repo octocat/py-api --installation-id 300 --port 8000 --name py-api --wait
 ```
 
+`--cpu-limit` and `--memory-limit` set the CPU and memory each replica of the app gets, for example `--cpu-limit 500m --memory-limit 512Mi`.
+
 `--port` sets the container port for `--image`, `--build-type dockerfile`, and `--build-type node` deploys. Static builds always serve on port 80.
 
 Plain environment variables can be repeated with `--env KEY=VALUE` or loaded with `--env-file`. Attach existing secrets by id with repeated `--secret-id`; the CLI does not accept secret values on deploy.
@@ -157,6 +159,20 @@ af-cli rollback docs 6 --yes                 # version 6 is live again
 
 Static site errors use the standard exit codes: `invalid_manifest` and `invalid_archive` (4), `version_in_progress`, `upload_incomplete` and `upload_expired` (5; rerun with `--replace`), `static_site_size_limit`, `static_site_file_limit` and `quota_exceeded` (6).
 
+### Analytics
+
+See how an app has been doing: CPU and memory against its limits, restarts, hits, errors, response times, bandwidth, visitors per day and the top paths.
+
+```bash
+af-cli analytics web-1234abcd                          # last 24 hours
+af-cli analytics web-1234abcd --range 7d               # 1h, 24h, 7d or 30d
+af-cli analytics web-1234abcd --status 5xx             # only hits that ended in a 5xx
+af-cli analytics web-1234abcd --path /users/:id        # one path, as listed under Top paths
+af-cli analytics web-1234abcd --range 1h --json        # full series for scripts
+```
+
+Ids in paths are stored as `:id`. Path data is hourly and has no CPU, memory or restarts. Static sites have no CPU, memory or restarts either, because nothing is running. `--json` adds `points`, the full series; a `null` there means nothing was measured. With `--path`, `paths` is `null`. A range your plan does not keep exits 6 (`analytics_range_not_allowed`), and analytics being temporarily unavailable exits 1 (`upstream_unavailable`); your app is not affected by either.
+
 ### Observe and recover
 
 ```bash
@@ -176,7 +192,7 @@ Rollback creates a new forward release. It restores historical configuration usi
 
 ### Machine-readable contract
 
-All finite commands accept `-o table|json|yaml` (table is the default). JSON mode writes exactly one stable-key-order document to stdout; YAML uses the JSON-compatible YAML 1.2 subset. Progress and diagnostics are stderr. `logs --follow` rejects YAML and writes one JSON object per line (NDJSON). Every result carries `output_version: 1`.
+All finite commands accept `-o table|json|yaml` (table is the default; `--json` is short for `-o json`). JSON mode writes exactly one stable-key-order document to stdout; YAML uses the JSON-compatible YAML 1.2 subset. Progress and diagnostics are stderr. `logs --follow` rejects YAML and writes one JSON object per line (NDJSON). Every result carries `output_version: 1`.
 
 CI credentials are process-only:
 

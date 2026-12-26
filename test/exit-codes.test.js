@@ -6,7 +6,7 @@ test('every public error code has one documented exit code', () => {
   const expected = [
     'unauthorized', 'forbidden', 'not_found', 'already_exists', 'validation_failed',
     'precondition_not_met', 'invalid_state', 'quota_exceeded', 'account_not_activated',
-    'build_failed', 'deployment_verification_failed', 'upstream_unavailable',
+    'analytics_range_not_allowed', 'build_failed', 'deployment_verification_failed', 'upstream_unavailable',
     'rate_limited', 'internal_error', 'timeout', 'canceled',
     'invalid_manifest', 'invalid_archive', 'not_supported_for_static_site', 'not_a_static_site',
     'static_site_size_limit', 'static_site_file_limit', 'name_taken_by_workload', 'version_in_progress',
